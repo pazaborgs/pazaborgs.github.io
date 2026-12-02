@@ -40,7 +40,8 @@
       <p class="sub">Um pipeline que coleta, testa e classifica contratações do PNCP, e o que ele mostra sobre R$ 143,3 milhões homologados em TIC.</p>
       <p class="by">
         Por Patrick Regis · Bacharel em Ciência de Dados, Santos (SP) · Dados: PNCP ·
-        <a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline" target="_blank" rel="noopener noreferrer">Código no GitHub</a>
+        <a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline" target="_blank" rel="noopener noreferrer">Código no GitHub</a> ·
+        <a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline/tree/main/dashboard" target="_blank" rel="noopener noreferrer">Dashboard Power BI</a>
       </p>
       <p class="abs">
         <b>Resumo.</b> Compras públicas ficam espalhadas em editais difíceis de comparar, e filtros por palavra-chave deixam muita coisa de fora. Construí um pipeline que coleta os dados do PNCP, organiza em camadas testadas e usa um LLM para identificar o que realmente é tecnologia.
@@ -48,7 +49,7 @@
       <div class="nums">
         <div><b>R$ 143,3M</b>homologados em TIC (Santos/SP)</div>
         <div class="r"><b>5.176</b>contratações classificadas</div>
-        <div><b>89%</b>de precisão do classificador (±4,6 p.p.)</div>
+        <div><b>89,2%</b>de precisão do classificador (±5,97 p.p.)</div>
       </div>
     </header>
   </div>
@@ -59,14 +60,14 @@
   <section id="metodo">
     <div class="wrap">
       <h2>Como foi feito</h2>
-      <p class="lead">Cada etapa tem um critério de qualidade. A carga é incremental e idempotente (hash SHA-256), então pode rodar de novo sem duplicar nada. O dbt organiza o dado em camadas Silver e Gold, com 22 testes. O Gemini classifica cada contratação com saída estruturada (Pydantic), e a precisão foi medida em amostragem estratificada. A infraestrutura é criada com Terraform e tudo roda no free tier.</p>
+      <p class="lead">Cada etapa tem um critério de qualidade. A carga é incremental e idempotente (hash SHA-256), então pode rodar de novo sem duplicar nada. O dbt organiza o dado em camadas Silver e Gold, com 22 testes. O Gemini classifica cada contratação com saída estruturada (Pydantic), e a precisão foi medida em amostragem estratificada. A infraestrutura é criada com Terraform e tudo roda no free tier. Na ponta final, a camada Gold alimenta 14 análises SQL e um dashboard executivo de 3 páginas no Power BI (versionado em .pbip, modo Import).</p>
       <ol class="pipe">
         <li class="node" style="--i:0"><b>API PNCP</b><span>coleta incremental</span></li>
         <li class="node" style="--i:1"><b>Parquet</b><span>armazenamento colunar</span></li>
         <li class="node" style="--i:2"><b>BigQuery</b><span>criado com Terraform</span></li>
         <li class="node" style="--i:3"><b>dbt</b><span>Silver e Gold, 22 testes</span></li>
         <li class="node" style="--i:4"><b>Gemini + Pydantic</b><span>5.176 classificadas</span></li>
-        <li class="node" style="--i:5"><b>SQL</b><span>14 análises</span></li>
+        <li class="node" style="--i:5"><b>SQL &amp; Power BI</b><span>14 análises · painel .pbip</span></li>
       </ol>
     </div>
   </section>
@@ -117,21 +118,20 @@
           <p class="src">Fonte: PNCP. 247 processos de TIC válidos em Santos/SP (2024 a 2026). Modelagem em dbt + BigQuery.</p>
         </figure>
 
-        <!-- Grafico 2: Barras horizontais com linha de referencia (escala 0% a 50% -> valor * 2) -->
+        <!-- Grafico 2: Barras horizontais (escala 0% a 50% -> valor * 2) -->
         <figure class="chart">
           <figcaption>
-            <b>Deságio médio nos pregões</b>
+            <b>Deságio médio em licitações competitivas</b>
             <i>Desconto entre o valor estimado e o homologado (%)</i>
           </figcaption>
           <div class="hb">
-            <div class="hrow"><span>Redes e Cloud</span><div class="htrack"><div class="hfill" style="width:83.96%">42,0%</div><span class="refline"></span></div></div>
-            <div class="hrow"><span>Software</span><div class="htrack"><div class="hfill" style="width:75.40%">37,7%</div><span class="refline"></span></div></div>
-            <div class="hrow"><span>Não-TIC (ref.)</span><div class="htrack"><div class="hfill ref" style="width:67.72%">33,9%</div><span class="refline"></span></div></div>
-            <div class="hrow"><span>Hardware</span><div class="htrack"><div class="hfill" style="width:64.34%">32,2%</div><span class="refline"></span></div></div>
-            <div class="hrow"><span>Serviços de TI</span><div class="htrack"><div class="hfill" style="width:61.70%">30,9%</div><span class="refline"></span></div></div>
-            <div class="refrow"><span></span><div class="reftrack"><span class="reflabel">média nacional: 7%</span></div></div>
+            <div class="hrow"><span>Redes e Cloud</span><div class="htrack"><div class="hfill" style="width:83.96%">42,0%</div></div></div>
+            <div class="hrow"><span>Software</span><div class="htrack"><div class="hfill" style="width:75.40%">37,7%</div></div></div>
+            <div class="hrow"><span>Não-TIC (ref.)</span><div class="htrack"><div class="hfill ref" style="width:67.72%">33,9%</div></div></div>
+            <div class="hrow"><span>Hardware</span><div class="htrack"><div class="hfill" style="width:64.34%">32,2%</div></div></div>
+            <div class="hrow"><span>Serviços de TI</span><div class="htrack"><div class="hfill" style="width:61.70%">30,9%</div></div></div>
           </div>
-          <p class="src">A média nacional inclui dispensas sem disputa de lances. Aqui entram só licitações competitivas.</p>
+          <p class="src">Fonte: PNCP. Não existe média nacional oficial para TIC; o benchmark é o próprio Não-TIC de Santos (mesmo período e fórmula). Somando compras diretas e sigilosas como 0%, a média de TIC cai de 34,4% para 29,5%.</p>
         </figure>
 
         <!-- Grafico 3: Funil de desfecho + tabela resumo -->
@@ -158,7 +158,7 @@
             <tr><td>Pregões com registro de preços (SRP)</td><td>7,9%</td></tr>
             <tr><td>Processos de TIC achados a mais que regex</td><td class="pos">+75,6%</td></tr>
           </table>
-          <p class="src">Fonte: PNCP. Classificação de TIC feita com Gemini + Pydantic (89% de precisão).</p>
+          <p class="src">Fonte: PNCP. Classificação de TIC feita com Gemini + Pydantic (89,2% de precisão, ±5,97 p.p.).</p>
         </figure>
       </div>
     </div>
@@ -280,7 +280,7 @@
     <div class="wrap">
       <p class="cap">Referências e repositórios dos projetos</p>
       <ol>
-        <li><a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline" target="_blank" rel="noopener noreferrer">Pipeline ELT e Analytics de Compras Públicas de TIC (PNCP) — Repositório GitHub</a></li>
+        <li><a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline" target="_blank" rel="noopener noreferrer">Pipeline ELT e Analytics de Compras Públicas de TIC (PNCP) — Repositório GitHub</a> · <a href="https://github.com/pazaborgs/pncp-tic-analytics-pipeline/tree/main/dashboard" target="_blank" rel="noopener noreferrer">Dashboard Power BI</a></li>
         <li><a href="https://github.com/pazaborgs/book_genre_classifier_V2" target="_blank" rel="noopener noreferrer">Classificação de Gêneros Literários Assistida por IA (UME dos Andradas II) — Repositório GitHub</a> · <a href="https://bookgenreclassifierv2-b3zq5g7tfrpedupkxvixux.streamlit.app/" target="_blank" rel="noopener noreferrer">Dashboard Streamlit</a></li>
         <li><a href="https://github.com/pazaborgs/dashboard_biblioteca_escolar" target="_blank" rel="noopener noreferrer">Dashboard de KPIs da Biblioteca Escolar (UME dos Andradas II) — Repositório GitHub</a></li>
         <li><a href="https://github.com/pazaborgs/fraud_detection_project_eng" target="_blank" rel="noopener noreferrer">Detecção de Fraude Bancária com Databricks e PySpark — Repositório GitHub</a></li>
